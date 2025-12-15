@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Register</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="container">
+<div class="panel" style="max-width:420px;margin:auto;margin-top:80px">
+<h2 class="card-title">Create Account</h2>
+
+<input id="name" class="input" placeholder="Full Name">
+<input id="email" class="input" placeholder="Email">
+<input id="password" type="password" class="input" placeholder="Password">
+
+<select id="role" class="input">
+  <option value="user">User</option>
+  <option value="counselor">Counselor</option>
+</select>
+
+<button class="btn" id="regBtn">Register</button>
+<p id="msg" class="small"></p>
+</div>
+</div>
+
+<script type="module">
+import { post, saveAuth } from './js/api.js';
+
+regBtn.onclick = async () => {
+  const res = await post('/register',{
+    name: name.value,
+    email: email.value,
+    password: password.value,
+    role: role.value
+  });
+
+  if(res.ok){
+    saveAuth(res.token, res.user);
+
+    if (role.value === 'counselor') {
+      location.href = 'counselor.html';
+    } else {
+      location.href = 'dashboard.html';
+    }
+  } else {
+    msg.textContent = 'Registration failed';
+  }
+};
+</script>
+
+
+</body>
+</html>

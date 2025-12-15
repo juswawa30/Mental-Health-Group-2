@@ -1,0 +1,87 @@
+<script>
+const user = JSON.parse(localStorage.getItem('user'));
+if (!user) location.href = 'login.html';
+</script>
+
+<style>
+/* NAVBAR */
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 24px;
+  background:#0f2a44;
+  color:white;
+}
+.nav-left{
+  display:flex;
+  gap:20px;
+  align-items:center;
+}
+.nav-left a, .nav-left span{
+  cursor:pointer;
+  font-size:14px;
+  opacity:.85;
+}
+.nav-left a.active{
+  opacity:1;
+  font-weight:600;
+  border-bottom:2px solid #fff;
+}
+.nav-left a:hover{opacity:1}
+
+.nav-right{position:relative}
+.avatar{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:#cbd5e1;
+  cursor:pointer;
+}
+.profile-menu{
+  position:absolute;
+  right:0;top:48px;
+  background:#fff;color:#0f172a;
+  border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+  display:none;min-width:150px;
+}
+.profile-menu div{
+  padding:10px 14px;
+  cursor:pointer;
+}
+.profile-menu div:hover{background:#f1f5f9}
+
+@media(max-width:768px){
+  .nav-left a{display:none}
+}
+</style>
+
+<div class="navbar">
+  <div class="nav-left">
+    <span onclick="go('dashboard.html')">MindCare</span>
+
+    <a id="nav-dashboard" onclick="go('dashboard.html')">Dashboard</a>
+    <a id="nav-session" onclick="go('session.html')">Book Session</a>
+    <a id="nav-status" onclick="go('confirmation.html')">Status</a>
+    <a onclick="go('chat.html')">AI Support</a>
+
+    <!-- COUNSELOR ONLY -->
+    <a id="nav-counselor" style="display:none"
+       onclick="go('counselor.html')">Counselor Panel</a>
+  </div>
+
+  <div class="nav-right">
+    <div class="avatar" onclick="toggleProfile()"></div>
+    <div class="profile-menu" id="profileMenu">
+      <div onclick="go('profile.html')">My Profile</div>
+      <div onclick="logout()">Logout</div>
+    </div>
+  </div>
+</div>
+<div class="profile" onclick="toggleProfile()">
+  <div class="profile-icon" id="profileIcon"></div>
+  <div class="profile-menu" id="profileMenu">
+    <a href="profile.html">My Profile</a>
+    <a onclick="logout()">Logout</a>
+  </div>
+</div>
