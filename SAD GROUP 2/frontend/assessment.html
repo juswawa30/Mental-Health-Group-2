@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Assessment — MindCare</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div class="topbar">
+  <div class="container mx-auto px-6 flex justify-between items-center">
+    <div class="brand">MindCare — Assessment</div>
+    <nav><a href="dashboard.html">Dashboard</a></nav>
+  </div>
+</div>
+
+<main class="container mx-auto px-6 py-10">
+  <div class="panel max-w-2xl mx-auto fade-up">
+    <h2 class="card-title">Emotional Wellness Assessment (Demo)</h2>
+    <p class="small">Answer the following based on the last 2 weeks.</p>
+
+    <form id="assessForm" style="margin-top:14px">
+      <!-- 9 sample questions (PHQ-like). Values 0 (not at all) to 3 (nearly every day) -->
+      <div id="questions" class="grid gap-4"></div>
+
+      <button type="submit" class="btn" style="margin-top:12px">Submit Assessment</button>
+    </form>
+
+    <div id="result" class="small mt-4"></div>
+  </div>
+</main>
+
+<script type="module">
+import { post } from './js/api.js';
+import { getCurrentUser } from './js/app.js';
+
+const questions = [
+  "Little interest or pleasure in doing things",
+  "Feeling down, depressed, or hopeless",
+  "Trouble falling or staying asleep",
+  "Feeling tired or having little energy",
+  "Poor appetite or overeating",
+  "Feeling bad about yourself",
+  "Trouble concentrating on things",
+  "Moving or speaking slowly or being restless",
+  "Thoughts that you would be better off dead or hurting yourself"
+];
+
+const container = document.getElementById('questions');
+questions.forEach((q,i) => {
+  const id = `q${i+1}`;
+  container.insertAdjacentHTML('beforeend', `
+    <div>
+      <label class="small font-semibold">${i+1}. ${q}</label>
+      <select id="${id}" class="input" aria-label="Answer ${i+1}">
+        <option value="0">Not at all (0)</option>
+        <option value="1">Several days (1)</option>
+        <option value="2">More than half the days (2)</option>
+        <option value="3">Nearly every day (3)</option>
+      </select>
+    </div>
+  `);
+});
+
+document.getElementById('assessForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const answers = questions.map((_,i) => ({ q: i+1, val: Number(document.getElementById('q'+(i+1)).value) }));
+  const user = getCurrentUser();
+  try {
+    const res = await post('/assessment', { user_id: user?.id || null, answers });
+    if (res.ok || res.score !== undefined) {
+      result.innerHTML = `<div><strong>Score:</strong> ${res.score} — <strong>${res.interpretation}</strong></div>`;
+      if (res.case_id) result.innerHTML += `<div class="small" style="color:#b91c1c">A high-severity case was created and counselors were notified.</div>`;
+    } else {
+      result.textContent = res.error || 'Unable to save.';
+    }
+  } catch (err) {
+    result.textContent = 'Network error';
+  }
+});
+</script>
+</body>
+</html>

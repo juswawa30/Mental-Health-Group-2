@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MindCare</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <style>
+    /* HERO BACKGROUND */
+    body{
+      background:
+        linear-gradient(120deg, rgba(15,42,68,.92), rgba(59,130,246,.85)),
+        url("https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1600&q=80");
+      background-size: cover;
+      background-position: center;
+      min-height:100vh;
+    }
+
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .hero-card{
+      background:rgba(255,255,255,.95);
+      backdrop-filter:blur(8px);
+      padding:56px 48px;
+      border-radius:20px;
+      box-shadow:0 20px 50px rgba(0,0,0,.25);
+      max-width:520px;
+      width:100%;
+      text-align:center;
+      animation:fadeUp .6s ease;
+    }
+
+    .hero-card h1{
+      font-size:34px;
+      margin-bottom:12px;
+      color:#0f2a44;
+    }
+
+    .hero-card p{
+      font-size:15px;
+      color:#475569;
+      margin-bottom:32px;
+      line-height:1.6;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:16px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    .hero-actions .btn{
+      min-width:140px;
+    }
+
+    @media(max-width:600px){
+      .hero-card{
+        padding:40px 28px;
+      }
+      .hero-card h1{
+        font-size:28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="hero">
+  <div class="hero-card">
+    <h1>MindCare Support System</h1>
+    <p>
+      An AI-assisted mental health and guidance counseling platform
+      designed to support emotional well-being in educational and
+      community settings.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn" onclick="location.href='register.html'">
+        Sign Up
+      </button>
+
+      <button class="btn secondary" onclick="location.href='login.html'">
+        Login
+      </button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Mental Health Support</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+
+<style>
+.chat-box{max-width:800px;margin:auto;background:white;border-radius:14px;
+box-shadow:0 10px 30px rgba(0,0,0,.1);display:flex;flex-direction:column;height:70vh}
+.messages{flex:1;padding:16px;overflow-y:auto}
+.msg{margin-bottom:12px;max-width:75%;padding:10px 14px;border-radius:12px;font-size:14px}
+.ai{background:#f1f5f9}
+.user{background:#0f2a44;color:white;margin-left:auto}
+.input-area{display:flex;gap:8px;padding:12px;border-top:1px solid #e5e7eb}
+.input-area input{flex:1;padding:10px;border-radius:8px;border:1px solid #cbd5e1}
+</style>
+</head>
+<body>
+
+<script>
+const user = JSON.parse(localStorage.getItem('user'));
+const token =
+  localStorage.getItem('token') ||
+  localStorage.getItem('auth_token');
+
+if (!user || !token) {
+  location.href = 'login.html';
+}
+</script>
+
+<div class="container">
+<h2 class="card-title">AI Mental Health Support</h2>
+<p class="small">
+This AI provides emotional support and does not replace professional counseling.
+</p>
+
+<div class="chat-box">
+  <div class="messages" id="messages">
+    <div class="msg ai">
+      Hello, I’m here to listen. How are you feeling today?
+    </div>
+  </div>
+
+  <div class="input-area">
+    <input id="input" placeholder="Type your message..." />
+    <button class="btn" onclick="send()">Send</button>
+  </div>
+</div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:3000/api';
+
+function addMsg(text, type){
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function send(){
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  respond(text);
+}
+
+async function respond(text){
+  try{
+    const res = await fetch(API + '/ai/chat', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer ' + token
+      },
+      body: JSON.stringify({ message:text })
+    });
+
+    const data = await res.json();
+    addMsg(data.reply || 'I am here to support you.', 'ai');
+  } catch {
+    addMsg('Unable to reach AI service.', 'ai');
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Profile | MindCare</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+
+<style>
+  /* PROFILE BACKGROUND */
+  body{
+    background:
+      radial-gradient(circle at top right, rgba(59,130,246,.25), transparent 45%),
+      radial-gradient(circle at bottom left, rgba(15,42,68,.35), transparent 50%),
+      linear-gradient(135deg, #f5f7fb, #eef2f7);
+    min-height:100vh;
+  }
+
+  .profile-wrapper{
+    max-width:900px;
+    margin:auto;
+  }
+
+  .profile-header{
+    display:flex;
+    align-items:center;
+    gap:24px;
+    margin-bottom:32px;
+  }
+
+  .profile-avatar{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    background:#e5e7eb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:36px;
+    font-weight:600;
+    color:#0f2a44;
+  }
+
+  .profile-section{
+    margin-top:24px;
+  }
+
+  .info-row{
+    display:grid;
+    grid-template-columns:180px 1fr;
+    padding:12px 0;
+    border-bottom:1px solid #e5e7eb;
+  }
+
+  .info-row span{
+    color:#6b7280;
+  }
+
+  @media(max-width:640px){
+    .profile-header{
+      flex-direction:column;
+      text-align:center;
+    }
+    .info-row{
+      grid-template-columns:1fr;
+      gap:6px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<script>
+/* LOGIN PROTECTION */
+const user = JSON.parse(localStorage.getItem('user'));
+const token =
+  localStorage.getItem('token') ||
+  localStorage.getItem('auth_token');
+
+if (!user || !token) {
+  location.href = 'login.html';
+}
+</script>
+
+<!-- NAVBAR -->
+<script src="components/navbar.js"></script>
+
+<div class="container profile-wrapper">
+
+  <!-- PROFILE OVERVIEW -->
+  <div class="card glass">
+    <div class="profile-header">
+      <div class="profile-avatar" id="avatar"></div>
+      <div>
+        <h2 id="name"></h2>
+        <p class="small">
+          This profile contains your personal information and
+          system-related details used for counseling services.
+        </p>
+      </div>
+    </div>
+
+    <!-- BASIC INFORMATION -->
+    <div class="profile-section">
+      <h3>Account Information</h3>
+
+      <div class="info-row">
+        <span>Full Name</span>
+        <strong id="emailName"></strong>
+      </div>
+
+      <div class="info-row">
+        <span>Email Address</span>
+        <strong id="email"></strong>
+      </div>
+
+      <div class="info-row">
+        <span>User Role</span>
+        <strong id="role"></strong>
+      </div>
+
+      <div class="info-row">
+        <span>Account Status</span>
+        <strong style="color:#16a34a">Active</strong>
+      </div>
+    </div>
+
+    <!-- SYSTEM NOTES -->
+    <div class="profile-section">
+      <h3>System Notes</h3>
+      <p class="small">
+        Your information is securely stored and used only for the purpose
+        of providing mental health support and counseling services within
+        the MindCare system.
+      </p>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="profile-section" style="margin-top:32px">
+      <button class="btn secondary" onclick="location.href='dashboard.html'">
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* POPULATE PROFILE */
+document.getElementById('name').textContent = user.name;
+document.getElementById('emailName').textContent = user.name;
+document.getElementById('email').textContent = user.email;
+document.getElementById('role').textContent =
+  user.role.charAt(0).toUpperCase() + user.role.slice(1);
+
+document.getElementById('avatar').textContent =
+  user.name.charAt(0).toUpperCase();
+</script>
+
+</body>
+</html>

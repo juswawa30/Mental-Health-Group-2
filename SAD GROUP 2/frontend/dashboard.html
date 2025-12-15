@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | MindCare</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <style>
+    /* PAGE BACKGROUND */
+    body{
+      background:
+        radial-gradient(circle at top right, rgba(59,130,246,.25), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(15,42,68,.35), transparent 50%),
+        linear-gradient(135deg, #f5f7fb, #eef2f7);
+      min-height:100vh;
+    }
+
+    /* GLASS EFFECT */
+    .glass{
+      background:rgba(255,255,255,.92);
+      backdrop-filter:blur(8px);
+      border-radius:20px;
+      box-shadow:0 20px 45px rgba(0,0,0,.1);
+    }
+
+    .hero{
+      margin-bottom:32px;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+/* LOGIN PROTECTION */
+const user = JSON.parse(localStorage.getItem('user'));
+const token =
+  localStorage.getItem('token') ||
+  localStorage.getItem('auth_token');
+
+if (!user || !token) {
+  location.href = 'login.html';
+}
+</script>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-left">
+    <span class="logo" onclick="go('dashboard.html')">MindCare</span>
+    <div class="nav-center">
+      <a class="active" onclick="go('dashboard.html')">Dashboard</a>
+      <a onclick="go('session.html')">Book Session</a>
+      <a onclick="go('confirmation.html')">Status</a>
+      <a onclick="go('chat.html')">AI Support</a>
+    </div>
+  </div>
+
+  <div class="profile" onclick="toggleProfile()">
+    <span id="username"></span>
+    <div class="profile-menu" id="profileMenu">
+      <a onclick="go('profile.html')">My Profile</a>
+      <a onclick="logout()">Logout</a>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <!-- HERO / WELCOME -->
+  <div class="card glass hero">
+    <h2>Welcome, <span id="username2"></span></h2>
+    <p>
+      Your personal space for mental health support, counseling sessions,
+      and guided assistance.
+    </p>
+  </div>
+
+  <!-- MAIN FEATURES -->
+  <div class="grid">
+
+    <div class="card glass">
+      <h3>Book Counseling Session</h3>
+      <p>
+        Schedule a private session with a licensed counselor
+        at your preferred time.
+      </p>
+      <button class="btn" onclick="go('session.html')">
+        Book Session
+      </button>
+    </div>
+
+    <div class="card glass">
+      <h3>My Profile</h3>
+      <p>
+        View and manage your personal and account information.
+      </p>
+      <button class="btn secondary" onclick="go('profile.html')">
+        View Profile
+      </button>
+    </div>
+
+    <div class="card glass">
+      <h3>Session Status</h3>
+      <p>
+        Track the approval status of your counseling requests.
+      </p>
+      <button class="btn secondary" onclick="go('confirmation.html')">
+        View Status
+      </button>
+    </div>
+
+  </div>
+
+  <!-- AI CHATBOT -->
+  <div class="card glass" style="margin-top:36px">
+    <h3>AI Mental Health Support</h3>
+    <p class="small">
+      This AI provides emotional support and guidance but does not replace professional counseling.
+    </p>
+
+    <div class="chat-box" style="margin-top:18px">
+      <div class="messages" id="messages">
+        <div class="msg ai">
+          Hello. I am here to listen. How are you feeling today?
+        </div>
+      </div>
+
+      <div class="input-area">
+        <input id="input" placeholder="Share how you feel..." />
+        <button class="btn" onclick="send()">Send</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.getElementById('username').textContent = user.name;
+document.getElementById('username2').textContent = user.name;
+
+function toggleProfile(){
+  const m = document.getElementById('profileMenu');
+  m.style.display = m.style.display === 'block' ? 'none' : 'block';
+}
+
+function go(page){
+  location.href = page;
+}
+
+function logout(){
+  localStorage.clear();
+  location.href = 'index.html';
+}
+
+/* AI CHAT */
+const API = 'http://127.0.0.1:3000/api';
+
+function addMsg(text, type){
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function send(){
+  const text = input.value.trim();
+  if(!text) return;
+  addMsg(text,'user');
+  input.value='';
+  respond(text);
+}
+
+async function respond(text){
+  try{
+    const res = await fetch(API + '/ai/chat',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer ' + token
+      },
+      body: JSON.stringify({ message:text })
+    });
+    const data = await res.json();
+    addMsg(data.reply || 'I am here to listen.', 'ai');
+  }catch{
+    addMsg('Unable to reach AI support at the moment.', 'ai');
+  }
+}
+</script>
+
+</body>
+</html>

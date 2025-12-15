@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Schedule Counseling Session</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">MindCare</div>
+</div>
+
+<div class="container">
+  <div class="panel">
+
+    <h2 class="card-title">Schedule Counseling Session</h2>
+    <p class="small">Select a counselor and preferred schedule.</p>
+
+    <!-- COUNSELOR CARDS -->
+    <div class="grid" id="doctorGrid">
+      <div class="card doctor" data-name="Dr. Maria Santos">Dr. Maria Santos<br><span class="small">Clinical Psychologist</span></div>
+      <div class="card doctor" data-name="Mr. John Reyes">Mr. John Reyes<br><span class="small">Guidance Counselor</span></div>
+      <div class="card doctor" data-name="Ms. Anne Dela Cruz">Ms. Anne Dela Cruz<br><span class="small">Mental Health Specialist</span></div>
+    </div>
+
+    <input type="hidden" id="counselor">
+
+    <label class="small">Date</label>
+    <input type="date" id="date" class="input">
+
+    <label class="small">Time</label>
+    <select id="time" class="input">
+      <option value="">Select time</option>
+      <option>09:00</option>
+      <option>10:30</option>
+      <option>13:00</option>
+      <option>15:00</option>
+    </select>
+
+    <label class="small">Reason</label>
+    <textarea id="reason" class="input" rows="3"></textarea>
+
+    <button class="btn" id="submitBtn">Submit Session Request</button>
+    <p id="msg" class="small"></p>
+
+  </div>
+</div>
+
+<script type="module">
+import { post } from './js/api.js';
+
+const doctors = document.querySelectorAll('.doctor');
+const counselorInput = document.getElementById('counselor');
+const msg = document.getElementById('msg');
+
+doctors.forEach(card => {
+  card.addEventListener('click', () => {
+    doctors.forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    counselorInput.value = card.dataset.name;
+    msg.textContent = `Selected counselor: ${card.dataset.name}`;
+  });
+});
+
+submitBtn.addEventListener('click', async () => {
+  if (!counselorInput.value) {
+    msg.textContent = 'Please select a counselor.';
+    return;
+  }
+  if (!date.value || !time.value) {
+    msg.textContent = 'Please select date and time.';
+    return;
+  }
+
+  const res = await post('/session', {
+    counselor: counselorInput.value,
+    date: date.value,
+    time: time.value,
+    reason: reason.value
+  });
+
+  if (res.ok) {
+    localStorage.setItem('last_session', JSON.stringify({
+      counselor: counselorInput.value,
+      date: date.value,
+      time: time.value,
+      status: 'Pending'
+    }));
+    window.location.href = 'confirmation.html';
+  } else {
+    msg.textContent = 'Failed to submit session request.';
+  }
+});
+</script>
+
+</body>
+</html>
+<script>
+/* PROFILE MENU */
+function toggleProfile(){
+  const m=document.getElementById('profileMenu');
+  m.style.display=m.style.display==='block'?'none':'block';
+}
+
+/* NAVIGATION */
+function go(page){location.href=page}
+
+/* LOGOUT */
+function logout(){
+  localStorage.clear();
+  location.href='index.html';
+}
+
+/* ROLE-BASED MENU */
+if(user.role === 'counselor'){
+  document.getElementById('nav-counselor').style.display='inline';
+}
+
+/* ACTIVE PAGE HIGHLIGHT */
+const page = location.pathname.split('/').pop();
+const map = {
+  'dashboard.html':'nav-dashboard',
+  'session.html':'nav-session',
+  'confirmation.html':'nav-status',
+  'counselor.html':'nav-counselor'
+};
+if(map[page]){
+  const el=document.getElementById(map[page]);
+  if(el) el.classList.add('active');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Confirmation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="container">
+<div class="panel">
+
+<h2 class="card-title">Session Confirmation</h2>
+<div id="info" class="small"></div>
+
+<button class="btn" onclick="window.print()">Print</button>
+
+</div>
+</div>
+
+<script type="module">
+import { get } from './js/api.js';
+
+const user = JSON.parse(localStorage.getItem('user'));
+if (!user) location.href='login.html';
+
+const sessions = await get('/sessions');
+const my = sessions.filter(s => s.user === user.id).slice(-1)[0];
+
+info.innerHTML = `
+Counselor: ${my.counselor}<br>
+Date: ${my.date}<br>
+Time: ${my.time}<br>
+Status: <strong>${my.status}</strong>
+`;
+</script>
+
+
+</body>
+</html>
+
+<script>
+/* PROFILE MENU */
+function toggleProfile(){
+  const m=document.getElementById('profileMenu');
+  m.style.display=m.style.display==='block'?'none':'block';
+}
+
+/* NAVIGATION */
+function go(page){location.href=page}
+
+/* LOGOUT */
+function logout(){
+  localStorage.clear();
+  location.href='index.html';
+}
+
+/* ROLE-BASED MENU */
+if(user.role === 'counselor'){
+  document.getElementById('nav-counselor').style.display='inline';
+}
+
+/* ACTIVE PAGE HIGHLIGHT */
+const page = location.pathname.split('/').pop();
+const map = {
+  'dashboard.html':'nav-dashboard',
+  'session.html':'nav-session',
+  'confirmation.html':'nav-status',
+  'counselor.html':'nav-counselor'
+};
+if(map[page]){
+  const el=document.getElementById(map[page]);
+  if(el) el.classList.add('active');
+}
+</script>
+
+</body>
+</html>

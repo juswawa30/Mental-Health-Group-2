@@ -1,0 +1,76 @@
+<!DOCTYPE html><html><head>
+<meta charset="UTF-8"><title>Counselor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="topbar"><div class="brand">Counselor Dashboard</div></div>
+
+<div class="container">
+<h2 class="card-title">Session Calendar</h2>
+<div id="cal" class="calendar"></div>
+</div>
+
+<script type="module">
+import { get, post } from './js/api.js';
+
+async function load(){
+  const s = await get('/sessions');
+  cal.innerHTML = s.map(x=>`
+    <div class="panel">
+      <strong>${x.date}</strong><br>
+      ${x.time}<br>${x.counselor}<br>
+      Status: ${x.status}
+      ${x.status==='Pending'?`
+        <button class="btn" onclick="upd(${x.id},'Approved')">Approve</button>
+        <button class="btn secondary" onclick="upd(${x.id},'Rejected')">Reject</button>`:''}
+    </div>
+  `).join('');
+}
+
+window.upd = async(id,st)=>{
+  await post('/session/'+id+'/status',{status:st});
+  load();
+};
+load();
+</script>
+</body></html>
+
+<script>
+/* PROFILE MENU */
+function toggleProfile(){
+  const m=document.getElementById('profileMenu');
+  m.style.display=m.style.display==='block'?'none':'block';
+}
+
+/* NAVIGATION */
+function go(page){location.href=page}
+
+/* LOGOUT */
+function logout(){
+  localStorage.clear();
+  location.href='index.html';
+}
+
+/* ROLE-BASED MENU */
+if(user.role === 'counselor'){
+  document.getElementById('nav-counselor').style.display='inline';
+}
+
+/* ACTIVE PAGE HIGHLIGHT */
+const page = location.pathname.split('/').pop();
+const map = {
+  'dashboard.html':'nav-dashboard',
+  'session.html':'nav-session',
+  'confirmation.html':'nav-status',
+  'counselor.html':'nav-counselor'
+};
+if(map[page]){
+  const el=document.getElementById(map[page]);
+  if(el) el.classList.add('active');
+}
+</script>
+
+</body>
+</html>
